@@ -100,9 +100,20 @@ class SMZDM(CheckIn):
                 "Referer": "https://m.smzdm.com/",
                 "Accept-Encoding": "gzip, deflate, br",
             }
-            response = requests.post(url=url, headers=headers).json()
-            response_info = requests.get(url=infourl, headers=headers).text
-            _ = requests.get(url=rewardurl, headers=headers).json()
+            response = requests.post(url=url, headers=headers, timeout=10).json()
+            # 个人中心页面在部分网络环境下会陷入 302 重定向循环
+            # （Exceeded 30 redirects），导致后续签到请求根本发不出去。
+            # 禁止跟随重定向并加超时：拿不到资料就留空，不影响签到主流程。
+            try:
+                info_response = requests.get(
+                    url=infourl, headers=headers, allow_redirects=False, timeout=10
+                )
+                response_info = (
+                    info_response.text if info_response.status_code == 200 else ""
+                )
+            except requests.RequestException:
+                response_info = ""
+            _ = requests.get(url=rewardurl, headers=headers, timeout=10).json()
             name = (
                 str(
                     re.findall(

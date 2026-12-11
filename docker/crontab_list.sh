@@ -1,6 +1,6 @@
 ##############默认任务##############
-# 每 12 小时更新 Pipy 包，如果不需要更新 pypi 包请注释掉下面这行
-0 */12 * * * echo "定时任务更新依赖..." && pip install dailycheckin --upgrade --user >> /dailycheckin/logs/update-pypi.log 2>&1
+# 本镜像已内置修复版源码，禁止再从 PyPI 升级覆盖（原上游已停更，升级会把修复冲掉）
+# 0 */12 * * * echo "定时任务更新依赖..." && pip install dailycheckin --upgrade --user >> /dailycheckin/logs/update-pypi.log 2>&1
 # 每天的 23:50 分清理一次日志
 50 23 */2 * * rm -rf /dailycheckin/logs/*.log
 
