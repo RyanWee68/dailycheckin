@@ -269,8 +269,11 @@ class BiliBili(CheckIn):
         rid int 分区号
         num int 获取视频数量
         """
-        url = "https://api.bilibili.com/x/web-interface/dynamic/region?ps=" + str(num) + "&rid=" + str(rid)
+        # 旧接口 /dynamic/region 已失效（返回 code=-404, data=null），
+        # 会导致下方 data 为 None 触发 'NoneType' object has no attribute 'get'（issue #586/#585）
+        url = "https://api.bilibili.com/x/web-interface/newlist?ps=" + str(num) + "&rid=" + str(rid)
         ret = session.get(url=url).json()
+        data = ret.get("data") or {}
         data_list = [
             {
                 "aid": one.get("aid"),
@@ -278,7 +281,7 @@ class BiliBili(CheckIn):
                 "title": one.get("title"),
                 "owner": one.get("owner", {}).get("name"),
             }
-            for one in ret.get("data", {}).get("archives", [])
+            for one in data.get("archives", [])
         ]
         return data_list
 

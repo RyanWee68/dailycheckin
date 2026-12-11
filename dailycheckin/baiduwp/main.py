@@ -42,7 +42,8 @@ class BaiduWP(CheckIn):
             if m2:
                 signin_error_msg = m2.group(1)
         else:
-            signin_error_msg = f"签到请求失败: {resp.status_code} {self.cookie}"
+            # 不把 Cookie 打进错误信息，避免推送日志泄露凭据（PR #595）
+            signin_error_msg = f"签到请求失败: HTTP {resp.status_code}"
         return sign_point, signin_error_msg
 
     def get_question(self):
