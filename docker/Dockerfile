@@ -4,11 +4,15 @@ FROM ${BASE_IMAGE}
 WORKDIR /dailycheckin
 
 ARG PIP_INDEX_URL=https://pypi.org/simple
+ARG APK_MIRROR=
 
 COPY ./docker/start.sh /usr/local/bin
 
 RUN set -ex \
-    && apk update && apk upgrade \
+    && if [ -n "$APK_MIRROR" ]; then \
+         sed -i "s|https://dl-cdn.alpinelinux.org/alpine|$APK_MIRROR/alpine|g" /etc/apk/repositories; \
+       fi \
+    && apk update \
     && apk add --no-cache gcc g++ make libffi-dev openssl-dev \
     && ln -sf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
     && echo "Asia/Shanghai" > /etc/timezone \
